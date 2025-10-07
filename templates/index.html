@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Materiais</title>
+</head>
+<body>
+  <h1>Controle de Materiais</h1>
+
+  <h2>📦 Cadastrar Material</h2>
+  <input id="nome" placeholder="Nome do material">
+  <input id="quantidade" type="number" placeholder="Quantidade">
+  <button onclick="cadastrar()">Adicionar</button>
+
+  <h2>📋 Estoque Atual</h2>
+  <button onclick="listar()">Atualizar Lista</button>
+  <ul id="lista"></ul>
+
+  <h2>🔄 Movimentar Estoque</h2>
+  <input id="id" type="number" placeholder="ID do material">
+  <input id="qtd" type="number" placeholder="Quantidade">
+  <select id="tipo">
+    <option value="entrada">Entrada</option>
+    <option value="saida">Saída</option>
+  </select>
+  <button onclick="movimentar()">Executar</button>
+
+  <script>
+    async function cadastrar() {
+      const nome = document.getElementById('nome').value;
+      const quantidade = parseInt(document.getElementById('quantidade').value);
+      await fetch('/materiais', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({nome, quantidade})
+      });
+      listar();
+    }
+
+    async function listar() {
+      const res = await fetch('/materiais');
+      const data = await res.json();
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+      data.forEach(item => {
+        lista.innerHTML += `<li>${item.id} - ${item.nome} (${item.quantidade})</li>`;
+      });
+    }
+
+    async function movimentar() {
+      const material_id = parseInt(document.getElementById('id').value);
+      const quantidade = parseInt(document.getElementById('qtd').value);
+      const tipo = document.getElementById('tipo').value;
+      const res = await fetch('/movimentar', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({material_id, quantidade, tipo})
+      });
+      const resposta = await res.json();
+      alert(resposta.mensagem || resposta.erro);
+      listar();
+    }
+
+    listar();
+  </script>
+</body>
+</html>
